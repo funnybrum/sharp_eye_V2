@@ -20,7 +20,6 @@ from lib.log import log
 from lib.quicklock import lock
 from lib.metadata_store import MetadataStore
 from object_detector.orchestrator import Orchestrator
-from object_detector.yolo import Detector
 from object_detector.notification_processor import NotificationProcessor
 from object_detector.perimeter_partition_processor import PerimeterPartitionProcessor
 
@@ -30,7 +29,16 @@ if __name__ == '__main__':
     except RuntimeError:
         exit(0)
 
-    detector = Detector()
+    backend = config['yolo'].get('backend', 'openvino')
+    if backend == 'openvino':
+        from object_detector.yolo import Detector
+        detector = Detector()
+    elif backend == 'hailo':
+        from object_detector.hailo import HailoDetector
+        detector = HailoDetector()
+    else:
+        raise ValueError(f"Unsupported yolo.backend: {backend!r}")
+
     detector.init()
     log("Models loaded.")
 

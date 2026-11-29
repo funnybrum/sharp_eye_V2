@@ -133,8 +133,15 @@ class Orchestrator(object):
             log(f"Failed to process {video_file}, is the file still being written to?")
             return None
 
-        log("Processed %s with %s frames in %d seconds" % (
-            video_file, frames, time() - start))
+        summary = "Processed %s with %s frames in %d seconds" % (video_file, frames, time() - start)
+        get_temperature = getattr(self._detector, 'get_temperature', None)
+        if get_temperature:
+            temperature = get_temperature()
+            if temperature is None:
+                summary += ", Hailo temperature unavailable"
+            else:
+                summary += f", Hailo temperature {temperature:.1f} °C"
+        log(summary)
 
         return frames_with_objects
 
