@@ -87,6 +87,8 @@ def get_hss_control_alarm_action(action):
 
 @server_webapp.route('/hss/control/motion', methods=['GET'])
 def get_hss_control_motion():
+    if request.remote_addr not in ('127.0.0.1', '::1'):
+        return abort(403)
     register_motion()
     return ''
 
